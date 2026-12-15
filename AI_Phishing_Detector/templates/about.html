@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="sa-card h-100">
+      <h2 class="font-display h5 mb-3">Project Overview</h2>
+      <p style="color: var(--text-secondary); font-size: 0.93rem;">
+        The <strong>AI-Based Phishing URL Detection System</strong> is a B.Tech Computer Science mini project combining static URL lexical feature engineering, Random Forest classification, and SQLite audit logging inside a cybersecurity monitoring interface.
+      </p>
+      <p style="color: var(--text-secondary); font-size: 0.93rem;" class="mb-0">
+        Every submitted URL is analyzed strictly as text using 20 structural attributes—such as hostname length, subdomain depth, IP-address usage, suspicious keywords, URL shortening services, '@' redirection patterns, and digit ratios—without ever visiting, downloading, or executing the target URL.
+      </p>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="sa-card h-100">
+      <h2 class="font-display h5 mb-3">Security & Safety Guarantees</h2>
+      <ul class="mb-0 ps-3 d-flex flex-column gap-2" style="font-size: 0.9rem; color: var(--text-secondary);">
+        <li>Never guarantees that any website is completely safe.</li>
+        <li>Never automatically opens, fetches, or resolves submitted URLs.</li>
+        <li>Parameterized SQLite queries and CSRF protection on state-changing routes.</li>
+        <li>Strict user-submitted scan policy: zero dummy records or auto-generated scans.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="sa-card">
+  <h2 class="font-display h6 mb-3">Technology Stack</h2>
+  <div class="row g-3" style="font-size: 0.9rem;">
+    <div class="col-md-4">
+      <div class="sa-card-subtle h-100">
+        <div class="fw-semibold mb-1">Backend & Database</div>
+        <div style="color: var(--text-secondary);">Python 3.11+, Flask, SQLite (sqlite3)</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sa-card-subtle h-100">
+        <div class="fw-semibold mb-1">Machine Learning</div>
+        <div style="color: var(--text-secondary);">Scikit-learn Random Forest, Pandas, NumPy, Joblib</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sa-card-subtle h-100">
+        <div class="fw-semibold mb-1">Frontend & Analytics</div>
+        <div style="color: var(--text-secondary);">HTML5, CSS3, Bootstrap 5, JavaScript, Chart.js</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

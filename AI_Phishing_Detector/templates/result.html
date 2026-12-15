@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+  <div style="font-size: 0.88rem; color: var(--text-secondary);">
+    Scan ID <span class="font-mono-tabular fw-semibold">#{{ scan.id }}</span> · {{ scan.scan_date }} · {{ scan.scan_time }}
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="#fullFeatureAnalysis" class="btn-outline-clean">View Full Analysis</a>
+    <a href="{{ url_for('index') }}" class="btn-outline-clean">Back to Dashboard</a>
+    <button type="button" onclick="window.print()" class="btn-accent">Print Analysis</button>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="sa-card h-100">
+      <h2 class="font-display h6 mb-3">Basic Information</h2>
+      <div class="row g-3" style="font-size: 0.9rem;">
+        <div class="col-sm-4" style="color: var(--text-muted);">Unique Scan ID</div>
+        <div class="col-sm-8 font-mono-tabular fw-semibold">#{{ scan.id }}</div>
+
+        <div class="col-sm-4" style="color: var(--text-muted);">Submitted URL</div>
+        <div class="col-sm-8 font-mono-tabular text-break">{{ scan.submitted_url }}</div>
+
+        <div class="col-sm-4" style="color: var(--text-muted);">Domain Name</div>
+        <div class="col-sm-8 font-mono-tabular">{{ scan.domain }}</div>
+
+        <div class="col-sm-4" style="color: var(--text-muted);">Hostname</div>
+        <div class="col-sm-8 font-mono-tabular">{{ scan.hostname }}</div>
+
+        <div class="col-sm-4" style="color: var(--text-muted);">URL Protocol</div>
+        <div class="col-sm-8 font-mono-tabular">{{ protocol }}</div>
+
+        <div class="col-sm-4" style="color: var(--text-muted);">Scan Date & Time</div>
+        <div class="col-sm-8 font-mono-tabular">{{ scan.scan_date }} · {{ scan.scan_time }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sa-card h-100">
+      <h2 class="font-display h6 mb-3">Prediction Information</h2>
+      <div class="mb-3">
+        {% if scan.prediction == "Potentially Phishing" %}
+        <span class="status-label status-phishing" style="font-size: 0.95rem; padding: 6px 12px;">Potentially Phishing</span>
+        {% elif scan.prediction == "Lower Risk" %}
+        <span class="status-label status-lower-risk" style="font-size: 0.95rem; padding: 6px 12px;">Lower Risk</span>
+        {% else %}
+        <span class="status-label status-invalid" style="font-size: 0.95rem; padding: 6px 12px;">{{ scan.prediction }}</span>
+        {% endif %}
+      </div>
+
+      <div class="row g-2" style="font-size: 0.88rem;">
+        <div class="col-6" style="color: var(--text-muted);">UI Risk Indicator</div>
+        <div class="col-6 font-mono-tabular fw-semibold">{{ "%.1f"|format(scan.risk_score or 0) }} / 100</div>
+
+        <div class="col-6" style="color: var(--text-muted);">Model Confidence</div>
+        <div class="col-6 font-mono-tabular">
+          {% if scan.model_probability is not none %}
+            {{ "%.1f"|format(scan.model_probability * 100) }}% (Predicted Class Probability)
+          {% else %}
+            Not available
+          {% endif %}
+        </div>
+
+        <div class="col-6" style="color: var(--text-muted);">Model Name</div>
+        <div class="col-6">{{ scan.model_name }}</div>
+
+        <div class="col-6" style="color: var(--text-muted);">Model Version</div>
+        <div class="col-6 font-mono-tabular">v{{ model_version }}</div>
+      </div>
+
+      <p class="mt-3 mb-0" style="font-size: 0.78rem; color: var(--text-muted);">
+        Method: UI Risk Indicator combines weighted structural heuristics (and Random Forest probability when trained). Uncalibrated probability is never a verified real-world threat percentage.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="sa-card mb-4">
+  <h2 class="font-display h6 mb-3">Security Recommendations</h2>
+  {% if scan.prediction == "Potentially Phishing" %}
+  <ul class="mb-0 ps-3 d-flex flex-column gap-2" style="font-size: 0.9rem; color: var(--text-secondary);">
+    <li>Avoid entering passwords, banking credentials, or personal information on this URL.</li>
+    <li>Do not download or execute unknown files from this address.</li>
+    <li>Verify the organization's authentic domain independently through an official bookmark or trusted directory.</li>
+    <li>Do not rely only on HTTPS padlock icons, as phishing sites also obtain TLS certificates.</li>
+  </ul>
+  {% else %}
+  <ul class="mb-0 ps-3 d-flex flex-column gap-2" style="font-size: 0.9rem; color: var(--text-secondary);">
+    <li>The classifier found fewer suspicious URL characteristics, which does not guarantee the website is safe.</li>
+    <li>Continue using standard security precautions such as verifying the exact domain spelling before signing in.</li>
+    <li>Verify the website identity independently before sharing sensitive data.</li>
+  </ul>
+  {% endif %}
+</div>
+
+<div class="sa-card mb-4">
+  <h2 class="font-display h6 mb-3">Security Indicator Analysis</h2>
+  {% if scan.suspicious_indicators %}
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Indicator Name</th>
+          <th>Detected Value</th>
+          <th>Status</th>
+          <th>Explanation</th>
+          <th>Potential Security Relevance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ind in scan.suspicious_indicators %}
+        <tr>
+          <td class="fw-semibold">{{ ind.indicator_name }}</td>
+          <td class="font-mono-tabular">{{ ind.detected_value }}</td>
+          <td><span class="status-label status-warning">{{ ind.status }}</span></td>
+          <td style="font-size: 0.84rem; color: var(--text-secondary);">{{ ind.explanation }}</td>
+          <td style="font-size: 0.84rem; color: var(--text-secondary);">{{ ind.security_relevance }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="sa-card-subtle" style="font-size: 0.9rem; color: var(--text-secondary);">
+    No elevated structural suspicious indicators were triggered by lexical thresholds. Always verify destination authenticity independently.
+  </div>
+  {% endif %}
+</div>
+
+<div class="sa-card" id="fullFeatureAnalysis">
+  <h2 class="font-display h6 mb-3">URL Feature Analysis (20 Extracted Features)</h2>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature Name</th>
+          <th>Extracted Value</th>
+          <th>Status</th>
+          <th>Explanation</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for feat in scan.extracted_features %}
+        <tr>
+          <td class="font-mono-tabular">{{ loop.index }}</td>
+          <td class="fw-semibold">{{ feat.name }}</td>
+          <td class="font-mono-tabular">{{ feat.value }}</td>
+          <td>
+            {% if feat.status == "Suspicious Indicator Detected" %}
+            <span class="status-label status-warning">Suspicious Indicator Detected</span>
+            {% else %}
+            <span class="status-label status-lower-risk">{{ feat.status }}</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 0.84rem; color: var(--text-secondary);">{{ feat.explanation }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

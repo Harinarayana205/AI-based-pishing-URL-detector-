@@ -1,0 +1,6 @@
+{
+  "name": "AI-Based Phishing URL Detection System",
+  "description": "A cybersecurity and machine learning web application that analyzes URL text features to classify potentially phishing and lower-risk URLs with SQLite scan history and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

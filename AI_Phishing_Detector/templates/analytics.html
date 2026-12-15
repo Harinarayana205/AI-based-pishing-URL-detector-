@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="kpi-grid mb-4">
+  <div class="sa-card">
+    <div style="font-size: 0.84rem; color: var(--text-muted); font-weight: 500;">Total Scans</div>
+    <div class="kpi-value tabular-nums">{{ analytics.total_scans }}</div>
+  </div>
+  <div class="sa-card">
+    <div style="font-size: 0.84rem; color: var(--text-muted); font-weight: 500;">Potentially Phishing</div>
+    <div class="kpi-value tabular-nums" style="color: var(--status-red);">{{ analytics.phishing_count }}</div>
+  </div>
+  <div class="sa-card">
+    <div style="font-size: 0.84rem; color: var(--text-muted); font-weight: 500;">Lower-Risk Scans</div>
+    <div class="kpi-value tabular-nums" style="color: var(--status-green);">{{ analytics.lower_risk_count }}</div>
+  </div>
+  <div class="sa-card">
+    <div style="font-size: 0.84rem; color: var(--text-muted); font-weight: 500;">Today's Scans</div>
+    <div class="kpi-value tabular-nums" style="color: var(--text-primary);">{{ analytics.today_scans }}</div>
+  </div>
+</div>
+
+{% if analytics.total_scans == 0 %}
+<div class="sa-card text-center py-5">
+  <h2 class="font-display h5 mb-2">No URLs scanned yet. Enter a URL to start your first security analysis.</h2>
+  <p class="mb-4" style="color: var(--text-secondary); max-width: 540px; margin: 0 auto;">
+    Analytics charts are generated strictly from SQLite records and automatically update whenever a URL scan is saved or deleted.
+  </p>
+  <a href="{{ url_for('scanner') }}" class="btn-accent">Open URL Scanner</a>
+</div>
+{% else %}
+<div class="row g-3" id="analyticsChartsContainer">
+  <div class="col-lg-4">
+    <div class="sa-card h-100">
+      <h2 class="font-display h6 mb-3">Prediction Distribution</h2>
+      <div style="height: 280px; position: relative;">
+        <canvas id="analyticsDistributionChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="sa-card h-100">
+      <h2 class="font-display h6 mb-3">Daily Scan Activity</h2>
+      <div style="height: 280px; position: relative;">
+        <canvas id="analyticsDailyActivityChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="sa-card">
+      <h2 class="font-display h6 mb-3">Historical Scan Trends (Cumulative Scans)</h2>
+      <div style="height: 280px; position: relative;">
+        <canvas id="analyticsHistoricalTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

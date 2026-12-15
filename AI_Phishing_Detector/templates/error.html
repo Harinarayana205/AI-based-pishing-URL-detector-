@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="sa-card text-center py-5">
+  <h2 class="font-display h3 mb-2">Error {{ code }}</h2>
+  <p class="mb-4" style="color: var(--text-secondary);">{{ message }}</p>
+  <a href="{{ url_for('index') }}" class="btn-accent">Return to Dashboard</a>
+</div>
+{% endblock %}

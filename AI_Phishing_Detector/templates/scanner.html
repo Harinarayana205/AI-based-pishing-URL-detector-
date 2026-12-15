@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="sa-card">
+      <h2 class="font-display h5 mb-2">Submit a URL for Static Threat Analysis</h2>
+      <p style="color: var(--text-secondary); font-size: 0.92rem;" class="mb-4">
+        Enter a full web address including protocol (for example, <code class="font-mono-tabular">https://example.com</code>).
+        The system inspects 20 lexical and structural URL features locally without visiting or downloading the target webpage.
+      </p>
+
+      {% if error_message %}
+      <div class="alert alert-danger mb-3" role="alert">
+        <strong>Invalid URL:</strong> {{ error_message }}
+      </div>
+      {% endif %}
+
+      <div id="clientErrorBox" class="alert alert-danger d-none mb-3" role="alert"></div>
+
+      <form id="urlScanForm" action="{{ url_for('scan_url') }}" method="POST" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="mb-3">
+          <label for="urlInput" class="form-label fw-semibold" style="font-size: 0.9rem;">Website URL</label>
+          <input
+            type="url"
+            id="urlInput"
+            name="url"
+            class="form-control form-control-lg font-mono-tabular"
+            placeholder="https://example.com/login"
+            value="{{ submitted_url | default('') }}"
+            maxlength="2048"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" id="analyzeBtn" class="btn-accent">
+            Analyze URL
+          </button>
+          <button type="button" id="clearBtn" class="btn-outline-clean">
+            Clear
+          </button>
+        </div>
+
+        <div id="scanLoadingState" class="d-none mt-4 p-3 sa-card-subtle">
+          <div class="d-flex align-items-center gap-3">
+            <div class="spinner-border spinner-border-sm text-danger" role="status" aria-hidden="true"></div>
+            <div style="font-size: 0.9rem; color: var(--text-primary);">
+              Extracting 20 URL features and evaluating classification model...
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="sa-card h-100">
+      <h3 class="font-display h6 mb-3">Active Classifier & Security Notice</h3>
+      <div class="mb-3" style="font-size: 0.88rem;">
+        <div style="color: var(--text-muted);">Classifier Engine</div>
+        <div class="fw-semibold mt-1">{{ model_name }}</div>
+      </div>
+
+      <hr class="my-3" style="border-color: var(--border-hairline);" />
+
+      <div style="font-size: 0.86rem; color: var(--text-secondary);">
+        <div class="fw-semibold text-white mb-2">Important Security Disclaimer</div>
+        <ul class="ps-3 mb-0 d-flex flex-column gap-2">
+          <li>This tool never guarantees that a URL is safe.</li>
+          <li>A <strong>Lower Risk</strong> result indicates fewer suspicious URL text characteristics according to the classifier.</li>
+          <li>HTTPS presence alone never proves a website is legitimate.</li>
+          <li>Submitted URLs are analyzed strictly as text and are never opened or fetched.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

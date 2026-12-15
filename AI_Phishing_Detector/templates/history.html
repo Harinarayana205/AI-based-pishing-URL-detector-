@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="sa-card mb-4">
+  <form method="GET" action="{{ url_for('history') }}" class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label for="searchInput" class="form-label" style="font-size: 0.84rem; font-weight: 600;">Search URL or Domain</label>
+      <input
+        type="text"
+        id="searchInput"
+        name="search"
+        value="{{ search }}"
+        class="form-control"
+        placeholder="Search submitted URL, domain, or hostname..."
+      />
+    </div>
+    <div class="col-md-3">
+      <label for="predictionFilter" class="form-label" style="font-size: 0.84rem; font-weight: 600;">Prediction</label>
+      <select id="predictionFilter" name="prediction" class="form-select">
+        <option value="all" {% if prediction_filter == 'all' or not prediction_filter %}selected{% endif %}>All Predictions</option>
+        <option value="Potentially Phishing" {% if prediction_filter == 'Potentially Phishing' %}selected{% endif %}>Potentially Phishing</option>
+        <option value="Lower Risk" {% if prediction_filter == 'Lower Risk' %}selected{% endif %}>Lower Risk</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="sortOrder" class="form-label" style="font-size: 0.84rem; font-weight: 600;">Sort by Date</label>
+      <select id="sortOrder" name="sort" class="form-select">
+        <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>Newest First</option>
+        <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>Oldest First</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn-accent w-100 justify-content-center">Filter</button>
+    </div>
+  </form>
+</div>
+
+<div class="sa-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="font-display h6 mb-0">Recorded User Scans ({{ total_records }})</h2>
+    <a href="{{ url_for('scanner') }}" class="btn-outline-clean" style="padding: 6px 12px; font-size: 0.8rem;">New URL Scan</a>
+  </div>
+
+  {% if scans %}
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Scan ID</th>
+          <th>Submitted URL</th>
+          <th>Domain</th>
+          <th>Prediction</th>
+          <th>Risk Score</th>
+          <th>Scan Date</th>
+          <th>Scan Time</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <tr>
+          <td class="font-mono-tabular">#{{ scan.id }}</td>
+          <td><span class="font-mono-tabular url-truncate" title="{{ scan.submitted_url }}">{{ scan.submitted_url }}</span></td>
+          <td class="font-mono-tabular">{{ scan.domain }}</td>
+          <td>
+            {% if scan.prediction == "Potentially Phishing" %}
+            <span class="status-label status-phishing">Potentially Phishing</span>
+            {% else %}
+            <span class="status-label status-lower-risk">Lower Risk</span>
+            {% endif %}
+          </td>
+          <td class="font-mono-tabular">{{ "%.1f"|format(scan.risk_score or 0) }}</td>
+          <td class="font-mono-tabular">{{ scan.scan_date }}</td>
+          <td class="font-mono-tabular">{{ scan.scan_time }}</td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('scan_result', scan_id=scan.id) }}" class="btn-outline-clean" style="padding: 4px 10px; font-size: 0.78rem;">View Details</a>
+              <form method="POST" action="{{ url_for('delete_scan_route', scan_id=scan.id) }}" onsubmit="return confirm('Delete scan record #{{ scan.id }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="btn-outline-clean" style="padding: 4px 10px; font-size: 0.78rem; color: var(--status-red); border-color: #fecaca;">
+                  Delete Scan
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if total_pages > 1 %}
+  <div class="d-flex justify-content-between align-items-center mt-3 pt-3" style="border-top: 1px solid var(--border-hairline); font-size: 0.85rem;">
+    <div style="color: var(--text-muted);">Page {{ page }} of {{ total_pages }}</div>
+    <div class="d-flex gap-2">
+      {% if page > 1 %}
+      <a href="{{ url_for('history', page=page-1, search=search, prediction=prediction_filter, sort=sort_order) }}" class="btn-outline-clean" style="padding: 5px 12px;">Previous</a>
+      {% endif %}
+      {% if page < total_pages %}
+      <a href="{{ url_for('history', page=page+1, search=search, prediction=prediction_filter, sort=sort_order) }}" class="btn-outline-clean" style="padding: 5px 12px;">Next</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="sa-card-subtle text-center py-5">
+    <p class="mb-3" style="color: var(--text-secondary);">No URLs scanned yet. Enter a URL to start your first security analysis.</p>
+    <a href="{{ url_for('scanner') }}" class="btn-accent">Scan a URL</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
